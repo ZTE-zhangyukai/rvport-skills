@@ -60,7 +60,7 @@ description: RISC-V 迁移可选增强步（1.5）：对 kb-scanner（schemaVers
 
 执行器镜像 pi ≥ 1.10 且已安装 pi-subagents 扩展：平台模式按正文同一分块规则**派发 worker**（审核按 finding id 顺序切片；补充按维度两批执行，并发 ≤ 4），主 Agent 收集结果、核验任务包验收标准并合并代码修改。worker 的任务包与返回协议见 `agents/riscv-enhance-scan-worker.md`。主 Agent 复核抽查时**必须重开证据原文逐行比对**，不得凭本会话记忆采纳 worker 的 verdict（防自审自判）。
 
-降级：执行器镜像未安装 Subagent 扩展或 pi < 1.2 时，平台模式**不派发**——主 Agent 按同一分块规则**逐块顺序亲为**（每块处理时自任该块 worker 角色），处理完一块再开下一块；复核抽查的原文比对条款不变。
+降级：执行器镜像未安装 Subagent 扩展、pi < 1.2、或**子代理无法解析模型**（children 启动报 `Model ... not found` / `No models available`）时，平台模式**不派发**——主 Agent 按同一分块规则**逐块顺序亲为**（每块处理时自任该块 worker 角色），处理完一块再开下一块；复核抽查的原文比对条款不变。**止损时限**：子代理因模型解析失败时，先显式传当前会话的裸模型 id 重试一次；仍失败立即转逐块顺序亲为，禁止逐个枚举模型后缀变体（`:high`/`:low`/`:off` 等）反复重试——重试总代价不得超过一个 finding 块的处理时间。
 
 ### 平台模式失败表
 

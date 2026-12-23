@@ -43,7 +43,7 @@ description: RISC-V（含 RVV 1.0）热点性能分析与优化技能：对迁�
 - **llvm-mca 安装**：执行器镜像已预装 llvm-mca（构建期 `apt install llvm-22` 或镜像层预置，`LLVM_MCA_URL` 覆盖路径同样生效）；主 Agent 仍需 `llvm-mca --version` 验证 ≥ 22 与 `--mcpu=help` 包含目标 CPU。镜像内缺失时按失败表返回 `FAIL: INTERNAL_ERROR`（容器禁网，§2 的公网下载不可用，不得尝试）。
 - **正确性回归基线**：平台在 `/app/input/` 附带构建验证已通过的测试程序清单（`scan_result.json` 的条目 `verify` 证据）；回归沿用同一组测试，输出必须与优化前一致。QEMU 用户态模拟可用（镜像含 qemu-riscv64）；TCG insn plugin 探测失败时按 perf_measure §3.2 退回 `rdinstret` 差分。
 - **stdout 单行合同**（最后一行）：全部完成（含兜底退出）→ `DONE`；前置不满足或内部失败 → `FAIL: <原因码>`。正文其他摘要输出照常给出（stdout 非末行）。
-- **Subagent 派发**：执行器镜像 pi ≥ 1.10 且已安装 pi-subagents 扩展——Analyzer 子代理按正文建议并发 ≤ 4 派发；无并发条件时（扩展缺失/版本不足）退回主 Agent 逐热点顺序亲为，处理完一个热点再开下一个。
+- **Subagent 派发**：执行器镜像 pi ≥ 1.10 且已安装 pi-subagents 扩展——Analyzer 子代理按正文建议并发 ≤ 4 派发；无并发条件时（扩展缺失/版本不足/**子代理无法解析模型**，即 children 启动报 `Model ... not found` 或 `No models available`）退回主 Agent 逐热点顺序亲为，处理完一个热点再开下一个。**止损时限**：子代理因模型解析失败时，先显式传当前会话的裸模型 id 重试一次；仍失败立即转逐热点顺序亲为，禁止逐个枚举模型后缀变体（`:high`/`:low`/`:off` 等）反复重试——重试总代价不得超过一个热点的处理时间。
 
 ### 平台模式失败表
 
